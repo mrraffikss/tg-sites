@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speed Rush: 200 KM/H</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #101820;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  overflow: hidden;
+}
+
+h1 { margin: 20px 0 5px; }
+.subtitle { color: #9eacb8; }
+
+.dashboard {
+  margin: 25px auto;
+  padding: 20px;
+  max-width: 400px;
+  background: #202e39;
+  border-radius: 20px;
+}
+
+.speed {
+  font-size: 65px;
+  font-weight: bold;
+  color: #55e6a5;
+}
+
+.speed span { font-size: 20px; }
+
+.track {
+  height: 230px;
+  background: #344b38;
+  position: relative;
+  overflow: hidden;
+  border-top: 8px solid #53675a;
+  border-bottom: 8px solid #53675a;
+}
+
+.road {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #45494e;
+}
+
+.line {
+  position: absolute;
+  width: 45px;
+  height: 8px;
+  background: white;
+  left: 30%;
+  top: 50%;
+  box-shadow: 120px 0 white, 240px 0 white;
+}
+
+.pole {
+  position: absolute;
+  right: 12%;
+  bottom: 0;
+  width: 13px;
+  height: 180px;
+  background: linear-gradient(90deg,#777,#ddd,#777);
+  z-index: 2;
+}
+
+.car {
+  position: absolute;
+  left: 15%;
+  bottom: 35px;
+  width: 125px;
+  height: 55px;
+  z-index: 3;
+  font-size: 65px;
+  line-height: 55px;
+  transition: transform .2s;
+}
+
+.controls { padding: 20px; }
+
+button {
+  border: none;
+  padding: 15px 25px;
+  margin: 7px;
+  border-radius: 12px;
+  background: #36d995;
+  color: #10251c;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active { transform: scale(.96); }
+
+#gas { background: #55e6a5; }
+#restart { background: #55aaff; display: none; }
+
+#message {
+  min-height: 35px;
+  font-size: 18px;
+  color: #ffd166;
+}
+
+.shake {
+  animation: shake .12s infinite;
+}
+
+@keyframes shake {
+  0% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  100% { transform: translateX(-5px); }
+}
+
+.crash {
+  animation: crash .7s forwards;
+}
+
+@keyframes crash {
+  0% { transform: translateX(0) rotate(0); }
+  40% { transform: translateX(90px) rotate(15deg); }
+  100% { transform: translateX(110px) rotate(80deg); }
+}
+
+</style>
+</head>
+<body>
+
+<h1>🏎️ Speed Rush</h1>
+<div class="subtitle">Достигни 200 км/ч!</div>
+
+<div class="dashboard">
+  <div class="speed">
+    <span id="speed">0</span>
+    <span>KM/H</span>
+  </div>
+  <div>Максимальная скорость: 200 км/ч</div>
+</div>
+
+<div class="track" id="track">
+  <div class="road"></div>
+  <div class="line" id="line"></div>
+  <div class="pole"></div>
+  <div class="car" id="car">🚗</div>
+</div>
+
+<div class="controls">
+  <div id="message">Готов? Нажми на газ!</div>
+  <button id="gas">🚀 ГАЗ!</button>
+  <button id="restart">↻ Начать заново</button>
+</div>
+
+<script>
+let speed = 0;
+let running = true;
+let timer = null;
+let maxTimer = null;
+
+const speedDisplay = document.getElementById("speed");
+const car = document.getElementById("car");
+const gas = document.getElementById("gas");
+const restart = document.getElementById("restart");
+const message = document.getElementById("message");
+const line = document.getElementById("line");
+
+gas.addEventListener("click", () => {
+  if (!running || speed >= 200) return;
+
+  speed = Math.min(200, speed + 10);
+  speedDisplay.textContent = speed;
+
+  if (speed === 200) {
+    gas.disabled = true;
+    message.textContent = "⚠️ Максимальная скорость! 3 секунды...";
+    maxTimer = setTimeout(crash, 3000);
+  } else {
+    message.textContent = "Разгоняемся...";
+  }
+});
+
+function crash() {
+  if (!running) return;
+
+  running = false;
+  car.classList.add("crash");
+  document.body.classList.add("shake");
+
+  message.textContent = "💥 БАХ! Столкновение!";
+
+  setTimeout(() => {
+    document.body.classList.remove("shake");
+    restart.style.display = "inline-block";
+  }, 800);
+}
+
+restart.addEventListener("click", reset);
+
+function reset() {
+  clearTimeout(maxTimer);
+  clearInterval(timer);
+
+  speed = 0;
+  running = true;
